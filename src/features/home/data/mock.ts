@@ -9,15 +9,6 @@ export const DAILY_TASKS: DailyTask[] = [
   { id: 'opening', label: 'Học 1 khai cuộc mới', done: 0, total: 1 },
 ]
 
-export const USER_STATS = {
-  elo: 1248,
-  eloDelta: 24,
-  winRate: 68,
-  played: 25,
-  wins: 17,
-  losses: 8,
-}
-
 export type Suggestion = {
   id: string
   title: string
