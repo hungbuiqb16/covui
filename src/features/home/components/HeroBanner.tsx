@@ -1,8 +1,11 @@
-import { Play } from 'lucide-react'
+import { Download, Play } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import heroBanner from '@/assets/images/hero-banner.webp'
 import { ROUTES } from '@/constants/routes'
+
+const APP_DOWNLOAD_URL =
+  'https://drive.google.com/file/d/1qbMMOHmiFCIXJkSTZXkwnePhwDHZ9_oy/view?usp=sharing'
 
 export function HeroBanner() {
   const navigate = useNavigate()
@@ -34,6 +37,15 @@ export function HeroBanner() {
             className="h-10 gap-2 rounded-lg bg-gradient-to-b from-[#ffc83d] to-[#e09b0c] px-6 text-sm font-semibold text-[#1b1203] shadow-lg shadow-gold/20 hover:brightness-110 [&_svg]:size-4!"
           >
             <Play strokeWidth={2} /> Bắt đầu chơi
+          </Button>
+          <Button
+            asChild
+            variant="outline"
+            className="h-10 gap-2 rounded-lg border-white/30 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/20 hover:text-white [&_svg]:size-4!"
+          >
+            <a href={APP_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer">
+              <Download strokeWidth={2} /> Tải app
+            </a>
           </Button>
         </div>
       </div>
