@@ -1,0 +1,146 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* ---------- Light theme ---------- */
+:root {
+  --radius: 0.75rem;
+
+  --background: #f6f7fb;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #e0a21a;
+  --primary-foreground: #1b1203;
+  --secondary: #eef1f7;
+  --secondary-foreground: #0f172a;
+  --muted: #eef1f7;
+  --muted-foreground: #5b6478;
+  --accent: #eef1f7;
+  --accent-foreground: #0f172a;
+  --destructive: #dc2626;
+  --border: #dde2ec;
+  --input: #dde2ec;
+  --ring: #e0a21a;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #e0a21a;
+  --sidebar-primary-foreground: #1b1203;
+  --sidebar-accent: #f1f3f8;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: #dde2ec;
+  --sidebar-ring: #e0a21a;
+
+  /* App-specific tokens */
+  --gold: #e0a21a;
+  --gold-dark: #b97f08;
+  --panel-2: #f1f3f8;
+  --inset: #f6f7fb;
+  --track: #e2e6ef;
+}
+
+/* ---------- Dark theme (default, matches design) ---------- */
+.dark {
+  --background: #0b1120;
+  --foreground: #ffffff;
+  --card: #121a2b;
+  --card-foreground: #ffffff;
+  --popover: #121a2b;
+  --popover-foreground: #ffffff;
+  --primary: #f5b82e;
+  --primary-foreground: #1b1203;
+  --secondary: #172137;
+  --secondary-foreground: #ffffff;
+  --muted: #172137;
+  --muted-foreground: #9ca3af;
+  --accent: #1c2740;
+  --accent-foreground: #ffffff;
+  --destructive: #ef4444;
+  --border: #25304a;
+  --input: #25304a;
+  --ring: #f5b82e;
+
+  --sidebar: #0d1424;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #f5b82e;
+  --sidebar-primary-foreground: #1b1203;
+  --sidebar-accent: rgba(255, 255, 255, 0.05);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #25304a;
+  --sidebar-ring: #f5b82e;
+
+  --gold: #f5b82e;
+  --gold-dark: #d99a12;
+  --panel-2: #172137;
+  --inset: #0f1627;
+  --track: #2a3350;
+}
+
+@theme inline {
+  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-gold: var(--gold);
+  --color-gold-dark: var(--gold-dark);
+  --color-panel-2: var(--panel-2);
+  --color-inset: var(--inset);
+  --color-track: var(--track);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    /* Thin scrollbars that blend into the theme instead of the default light OS bar. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--track) transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  /* Tailwind v4 resets buttons to the default cursor; restore the pointer for clickable controls. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab'],
+  [role='option'],
+  [role='menuitem'],
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+}
