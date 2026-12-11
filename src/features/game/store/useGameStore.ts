@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { getPlayEngine } from '@/services/stockfish'
 import { INITIAL_TIME_MS, MAX_HINTS, MIN_HINT_DEPTH } from '../constants'
+import { toGameRecord, useGameHistory } from '../history/useGameHistory'
 import type { Color, ColorPreference, DifficultyId, GameResult, Move, PromotionPiece, Square } from '../types'
 import { parseUciMove, requestAiMove, type AnalysisLine } from '../utils/engine'
 import { throttledStorage } from './throttledStorage'
@@ -188,6 +189,8 @@ export const useGameStore = create<GameState>()(
       function finish(result: GameResult) {
         cancelAi()
         set({ phase: 'over', result, aiThinking: false, selected: null, legalTargets: [], pendingPromotion: null, hint: null })
+        const { history, playerColor, difficulty, hintsUsed } = get()
+        useGameHistory.getState().add(toGameRecord({ history, playerColor, difficulty, hintsUsed, result }))
       }
 
       /** Apply a move on the board and update state; returns false if illegal. */

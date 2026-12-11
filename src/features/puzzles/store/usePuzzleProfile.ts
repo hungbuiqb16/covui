@@ -29,8 +29,8 @@ export type RunVariant = 'rush3' | 'rush5' | 'survival'
 export type RunRecord = { variant: RunVariant; score: number; at: number }
 
 /** Oldest entries are dropped beyond these, to keep localStorage small. */
-const MAX_ATTEMPTS = 3000
-const MAX_RUNS = 500
+export const MAX_ATTEMPTS = 3000
+export const MAX_RUNS = 500
 
 type ProfileState = {
   rating: Glicko
