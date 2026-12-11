@@ -37,3 +37,7 @@ export { createReviewStore, type ReviewState } from './review/useReviewStore'
 export { checkFen, type FenCheck } from './utils/fen'
 export { KEY_OWNERS } from './hooks/useReviewKeys'
 export { describeScore, formatScore, parseUciMove, toWhiteScore, uciToMove } from './utils/engine'
+
+// Finished games and their cloud sync.
+export { useGameHistory, type GameOutcome, type GameRecord } from './history/useGameHistory'
+export { startGameHistorySync } from './history/cloudSync'
