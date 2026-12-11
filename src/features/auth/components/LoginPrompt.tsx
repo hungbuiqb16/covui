@@ -4,28 +4,28 @@ import { Button } from '@/components/ui/button'
 import { useAuth } from '../store/useAuth'
 import { LoginDialog } from './LoginDialog'
 
-/** "Later" hides the prompt for this long. */
-const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000
-const STORAGE_KEY = 'chessmaster-login-prompt-snoozed-until'
-
 const BENEFITS = [
   { icon: Trophy, text: 'Giữ rating và lịch sử giải câu đố' },
   { icon: History, text: 'Lưu lại mọi ván đấu với AI' },
   { icon: MonitorSmartphone, text: 'Tiếp tục trên mọi thiết bị' },
 ]
 
-const isSnoozed = () => Number(localStorage.getItem(STORAGE_KEY) ?? 0) > Date.now()
+/**
+ * Dismissed until the page is reloaded: kept in memory (not storage) so the prompt
+ * stays hidden when navigating back to the home page, but shows again after a reload.
+ */
+let dismissed = false
 
 /** Banner asking guests to sign in so their progress is saved to their account. */
 export function LoginPrompt() {
   const status = useAuth((s) => s.status)
-  const [hidden, setHidden] = useState(isSnoozed)
+  const [hidden, setHidden] = useState(dismissed)
   const [loginOpen, setLoginOpen] = useState(false)
 
   if (status !== 'signed-out' || hidden) return null
 
   const snooze = () => {
-    localStorage.setItem(STORAGE_KEY, String(Date.now() + SNOOZE_MS))
+    dismissed = true
     setHidden(true)
   }
 
