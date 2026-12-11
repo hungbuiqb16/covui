@@ -45,10 +45,11 @@ export function GameControls() {
           title={title}
           aria-label={title}
           // Disabled buttons fade further than the default, so they never look clickable.
-          className="h-8 gap-1.5 rounded-md bg-card px-2 text-xs disabled:opacity-35 [&_svg]:size-3.5!"
+          // Phones: taller touch target with the label under the icon (tooltips don't show on touch).
+          className="h-12 flex-col gap-0.5 rounded-md bg-card px-1 text-[11px] disabled:opacity-35 sm:h-8 sm:flex-row sm:gap-1.5 sm:px-2 sm:text-xs [&_svg]:size-4! sm:[&_svg]:size-3.5!"
         >
           <Icon />
-          <span className="hidden sm:inline">{label}</span>
+          <span className="truncate">{label}</span>
         </Button>
       ))}
     </div>

@@ -29,7 +29,8 @@ export function FeatureCards() {
           key={f.path}
           to={f.path}
           className={cn(
-            'group relative flex flex-col gap-1 rounded-xl border p-4 transition-colors',
+            // In the 2-column phone layout, a last card left alone takes the whole row.
+            'group relative flex flex-col gap-1 rounded-xl border p-4 transition-colors last:odd:col-span-2 md:last:odd:col-span-1',
             f.highlight ? 'border-gold/60 bg-gradient-to-br from-gold/35 to-gold/10' : cn('bg-panel-2', f.hoverClass),
           )}
         >

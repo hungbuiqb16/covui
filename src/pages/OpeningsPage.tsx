@@ -25,7 +25,7 @@ export default function OpeningsPage() {
       </div>
 
       {/* Side panel: scrolls on its own so the board never moves */}
-      <aside className="flex flex-col gap-3 p-3 xl:max-h-svh xl:overflow-y-auto xl:border-l [&>*]:shrink-0">
+      <aside className="flex flex-col gap-3 p-3 pt-0 xl:max-h-svh xl:pt-3 xl:overflow-y-auto xl:border-l [&>*]:shrink-0">
         <OpeningInfo />
         <BookMoves />
         <OpeningLibrary />
