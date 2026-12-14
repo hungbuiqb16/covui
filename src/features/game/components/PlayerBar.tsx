@@ -6,7 +6,8 @@ import { formatClock } from '../utils/format'
 
 type PlayerBarProps = {
   name: string
-  elo: number
+  /** Omitted for players without a rating (a friend over Bluetooth). */
+  elo?: number
   isAi?: boolean
   badge?: { label: string; className: string }
   online?: boolean
@@ -29,7 +30,7 @@ export function PlayerBar({ name, elo, isAi, badge, online, thinking, clockMs, a
 
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <span className="truncate text-sm font-semibold">{name}</span>
-        <span className="shrink-0 text-sm text-muted-foreground">({elo})</span>
+        {elo !== undefined && <span className="shrink-0 text-sm text-muted-foreground">({elo})</span>}
         {badge && <Badge className={cn('shrink-0 rounded-md px-1.5 py-0 text-[11px] text-white', badge.className)}>{badge.label}</Badge>}
         {online && <span className="size-2 shrink-0 rounded-full bg-green-500" aria-label="Đang trực tuyến" />}
         {thinking && <span className="truncate animate-pulse text-sm text-gold">Đang suy nghĩ…</span>}

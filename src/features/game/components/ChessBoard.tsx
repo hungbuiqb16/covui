@@ -9,7 +9,6 @@ import { EvalBar } from '../review/components/EvalBar'
 import { MoveBadge } from '../review/components/MoveBadge'
 import { useReviewStore } from '../review/useReviewStore'
 import { PromotionPicker } from './PromotionPicker'
-import { StartOverlay } from './StartOverlay'
 
 const getSelection = () => {
   const { selected, legalTargets } = useGameStore.getState()
@@ -91,7 +90,6 @@ export function ChessBoard() {
       {previewBest && bestMove && <BoardArrow from={bestMove.from} to={bestMove.to} files={files} ranks={ranks} />}
 
       <PromotionPicker />
-      <StartOverlay />
       <GameOverOverlay />
     </BoardView>
   )

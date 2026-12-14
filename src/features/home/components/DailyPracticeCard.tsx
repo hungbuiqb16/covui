@@ -3,14 +3,17 @@ import { Progress } from '@/components/ui/progress'
 import { cn } from '@/utils/cn'
 import { SectionCard } from '@/components/common/SectionCard'
 import { usePuzzleActivity } from '@/features/puzzles'
-import { DAILY_TASKS } from '../data/mock'
+import { recordsToday, useGameRecords } from '@/features/game'
 
 export function DailyPracticeCard() {
   const { solvedToday, goal } = usePuzzleActivity()
-  // The puzzle task uses the real puzzle history; the others are still mock data.
-  const tasks = DAILY_TASKS.map((t) =>
-    t.id === 'puzzle' ? { ...t, label: `Giải ${goal} câu đố chiến thuật`, done: Math.min(solvedToday, goal), total: goal } : t,
-  )
+  const records = useGameRecords((s) => s.records)
+  const today = recordsToday(records)
+  const tasks = [
+    { id: 'play', label: 'Chơi 1 ván cờ', done: Math.min(today.length, 1), total: 1 },
+    { id: 'puzzle', label: `Giải ${goal} câu đố chiến thuật`, done: Math.min(solvedToday, goal), total: goal },
+    { id: 'win', label: 'Thắng 1 ván cờ', done: Math.min(today.filter((r) => r.outcome === 'win').length, 1), total: 1 },
+  ]
   const completed = tasks.filter((t) => t.done >= t.total).length
   const percent = Math.round((completed / tasks.length) * 100)
 

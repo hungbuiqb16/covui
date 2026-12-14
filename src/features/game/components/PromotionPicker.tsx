@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { useGameStore } from '../store/useGameStore'
 import type { Color, PromotionPiece } from '../types'
 import { PieceIcon } from './PieceIcon'
@@ -15,10 +16,21 @@ type PromotionChooserProps = {
   onCancel: () => void
 }
 
-/** Promotion piece choice drawn over the board; clicking outside cancels the move. */
+/** Promotion piece choice drawn over the board; tapping outside cancels the move. */
 export function PromotionChooser({ color, onPick, onCancel }: PromotionChooserProps) {
+  // Only a press that starts on the backdrop cancels. On touch screens the tap that moved the pawn
+  // ends with a click that lands on this freshly shown backdrop, which would close it at once.
+  const pressedBackdrop = useRef(false)
+
   return (
-    <div className="absolute inset-0 z-20 grid place-items-center bg-black/45" onClick={onCancel}>
+    <div
+      className="absolute inset-0 z-20 grid place-items-center bg-black/45"
+      onPointerDown={(e) => (pressedBackdrop.current = e.target === e.currentTarget)}
+      onClick={(e) => {
+        if (pressedBackdrop.current && e.target === e.currentTarget) onCancel()
+        pressedBackdrop.current = false
+      }}
+    >
       <div
         role="dialog"
         aria-label="Chọn quân phong cấp"

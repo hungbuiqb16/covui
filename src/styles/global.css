@@ -81,7 +81,7 @@
 }
 
 @theme inline {
-  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', 'Segoe UI', system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -132,6 +132,20 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+  }
+  /* App, not a web page: a long press on a link or image must not start dragging it (the WebView
+     shows the URL as the drag image) or open the link menu. Text fields keep their long press. */
+  a,
+  img,
+  svg {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+  }
+  nav,
+  a,
+  button {
+    -webkit-user-select: none;
+    user-select: none;
   }
   /* Tailwind v4 resets buttons to the default cursor; restore the pointer for clickable controls. */
   button:not(:disabled),

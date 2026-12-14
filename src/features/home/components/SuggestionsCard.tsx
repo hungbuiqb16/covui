@@ -1,13 +1,13 @@
-import { BookOpen, ChevronRight, GraduationCap, Puzzle, Sparkles, type LucideIcon } from 'lucide-react'
+import { BookOpen, ChevronRight, Microscope, Puzzle, Sparkles, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { cn } from '@/utils/cn'
-import { SUGGESTIONS, type Suggestion } from '../data/mock'
+import { SUGGESTIONS, type Suggestion } from '../data/content'
 import { SectionCard } from '@/components/common/SectionCard'
 
 const KIND_STYLE: Record<Suggestion['kind'], { icon: LucideIcon; className: string }> = {
   puzzle: { icon: Puzzle, className: 'bg-purple-500/20 text-purple-400' },
   opening: { icon: BookOpen, className: 'bg-sky-500/20 text-sky-300' },
-  lesson: { icon: GraduationCap, className: 'bg-green-500/20 text-green-400' },
+  analysis: { icon: Microscope, className: 'bg-green-500/20 text-green-400' },
 }
 
 export function SuggestionsCard() {

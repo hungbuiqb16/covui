@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { usePuzzleActivity } from '@/features/puzzles'
-import { STREAK } from '../data/mock'
+import { WEEK_LABELS } from '../data/content'
 
 export function StreakCard() {
   // Days with at least one puzzle played (the only practice tracked per day so far).
@@ -23,7 +23,7 @@ export function StreakCard() {
       </div>
 
       <ol className="flex gap-2 sm:ml-auto sm:gap-3">
-        {STREAK.week.map((day, i) => {
+        {WEEK_LABELS.map((day, i) => {
           const done = week[i]
           return (
             <li key={day} className="flex flex-col items-center gap-1">

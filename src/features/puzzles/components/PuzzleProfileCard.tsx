@@ -40,8 +40,8 @@ export function PuzzleProfileCard() {
           title={provisional ? 'Điểm tạm thời, sẽ chính xác hơn sau vài chục câu' : undefined}
         >
           {Math.round(rating.rating)}
-          {provisional && '?'}
         </span>
+        {provisional && <span className="text-[11px] text-muted-foreground">tạm tính</span>}
         {stats.lastDelta !== null && stats.lastDelta !== 0 && (
           <span className={cn('text-xs font-semibold tabular-nums', stats.lastDelta > 0 ? 'text-green-400' : 'text-red-400')}>
             {stats.lastDelta > 0 ? '+' : ''}

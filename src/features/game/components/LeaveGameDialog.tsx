@@ -10,6 +10,7 @@ import { useGameStore } from '../store/useGameStore'
  */
 export function LeaveGameDialog() {
   const playing = useGameStore((s) => s.phase === 'playing')
+  const vsPerson = useGameStore((s) => s.opponent === 'bluetooth')
   // Only navigation to another page is blocked (query/hash changes on the same page are not).
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) => playing && currentLocation.pathname !== nextLocation.pathname,
@@ -17,7 +18,10 @@ export function LeaveGameDialog() {
   const open = blocker.state === 'blocked'
 
   const leave = () => {
-    useGameStore.getState().newGame()
+    const game = useGameStore.getState()
+    // The friend wins by resignation (and the link closes once the game is reset).
+    if (vsPerson) game.resign()
+    game.newGame()
     blocker.proceed?.()
   }
 
@@ -27,7 +31,9 @@ export function LeaveGameDialog() {
         <DialogHeader>
           <DialogTitle>Bỏ cuộc ván đang chơi?</DialogTitle>
           <DialogDescription>
-            Rời trang lúc này sẽ hủy ván cờ hiện tại.
+            {vsPerson
+              ? 'Rời trang lúc này sẽ tính là bạn xin thua và ngắt kết nối với đối thủ.'
+              : 'Rời trang lúc này sẽ hủy ván cờ hiện tại.'}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2">

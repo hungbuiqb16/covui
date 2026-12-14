@@ -1,13 +1,15 @@
+import { Handshake } from 'lucide-react'
 import { useEffect, type CSSProperties } from 'react'
+import { Button } from '@/components/ui/button'
 import {
   AiHintCard,
   ChessBoard,
   DIFFICULTIES,
   GameControls,
   GamePanelTabs,
-  GameSettingsCard,
+  GameSetup,
   LeaveGameDialog,
-  PLAYER_ELO,
+  usePlayerElo,
   PlayerBar,
   ReviewPanel,
   ReviewSummary,
@@ -18,9 +20,9 @@ import {
   useMoveSounds,
   useReviewKeys,
   useGameStore,
-  WinCelebration,
-} from '@/features/game'
+  WinCelebration, LINK_LABEL } from '@/features/game'
 import { BOARD_COLUMN_CLASS, BOARD_PAGE_CLASS, boardColumnStyle } from '@/components/layout/board-column'
+import { useProfile } from '@/features/profile'
 
 /** Two player bars (44px each) + the gaps around the board. */
 const BARS_HEIGHT = 104
@@ -47,11 +49,26 @@ export default function PlayPage() {
   const playing = useGameStore((s) => s.phase === 'playing')
   const difficulty = useGameStore((s) => DIFFICULTIES[s.difficulty])
   const reviewing = useGameStore((s) => s.phase === 'over' && s.reviewing)
+  const idle = useGameStore((s) => s.phase === 'idle')
   const outsideCoords = useBoardAppearance((s) => s.coordinates === 'outside')
+  const nickname = useProfile((s) => s.nickname)
+  const vsFriend = useGameStore((s) => s.opponent === 'bluetooth')
+  const link = useGameStore((s) => s.link)
+  const playerElo = usePlayerElo()
+  const opponentName = useGameStore((s) => s.opponentName)
+  const connected = useGameStore((s) => s.remoteConnected)
+  const drawOffered = useGameStore((s) => s.drawOfferIncoming)
+  const answerDraw = useGameStore((s) => s.answerDraw)
+  // Shown only once the player asks for a hint (the hint is cleared after each move).
+  const showHint = useGameStore((s) => s.hint !== null)
 
+  /** The opponent's side (Stockfish or the friend). */
   const aiColor = playerColor === 'w' ? 'b' : 'w'
   const reserved = BARS_HEIGHT + (outsideCoords ? OUTSIDE_COORDS_HEIGHT : 0)
   const sideSpace = reviewing ? EVAL_BAR_SPACE * 2 : 0
+
+  // Before a game: pick the options first ("Ván mới" also comes back here).
+  if (idle) return <GameSetup />
 
   return (
     <div className={BOARD_PAGE_CLASS}>
@@ -63,19 +80,29 @@ export default function PlayPage() {
             className="flex flex-col gap-1.5"
             style={{ width: `min(100cqw - ${sideSpace}px, 100cqh - ${reserved}px)` } as CSSProperties}
           >
-            <PlayerBar
-              name="Stockfish AI"
-              elo={difficulty.elo}
-              isAi
-              badge={{ label: difficulty.label, className: difficulty.badgeClass }}
-              thinking={aiThinking}
-              clockMs={clocks[aiColor]}
-              active={playing && turn === aiColor}
-            />
+            {vsFriend ? (
+              <PlayerBar
+                name={opponentName || 'Bạn bè'}
+                badge={{ label: LINK_LABEL[link], className: 'bg-sky-600' }}
+                online={connected}
+                clockMs={clocks[aiColor]}
+                active={playing && turn === aiColor}
+              />
+            ) : (
+              <PlayerBar
+                name="Stockfish AI"
+                elo={difficulty.elo}
+                isAi
+                badge={{ label: difficulty.label, className: difficulty.badgeClass }}
+                thinking={aiThinking}
+                clockMs={clocks[aiColor]}
+                active={playing && turn === aiColor}
+              />
+            )}
             <ChessBoard />
             <PlayerBar
-              name="Bạn"
-              elo={PLAYER_ELO}
+              name={nickname || 'Bạn'}
+              elo={playerElo}
               online
               clockMs={clocks[playerColor]}
               active={playing && turn === playerColor}
@@ -87,6 +114,18 @@ export default function PlayPage() {
       {/* Side panel: scrolls on its own so the board never moves */}
       <aside className="flex flex-col gap-3 p-3 pt-0 xl:max-h-svh xl:pt-3 xl:overflow-y-auto xl:border-l [&>*]:shrink-0">
         <GameControls />
+        {drawOffered && (
+          <div role="alert" className="flex items-center gap-2.5 rounded-lg border border-sky-500/50 bg-sky-500/10 px-3 py-2 text-sm">
+            <Handshake className="size-5 shrink-0 text-sky-400" />
+            <span className="flex-1 font-medium">{opponentName || 'Đối thủ'} đề nghị hòa</span>
+            <Button size="sm" variant="outline" onClick={() => answerDraw(false)}>
+              Từ chối
+            </Button>
+            <Button size="sm" onClick={() => answerDraw(true)}>
+              Đồng ý
+            </Button>
+          </div>
+        )}
         {notice && (
           <p role="status" className="rounded-lg border border-gold/40 bg-gold/10 px-3 py-1.5 text-center text-xs">
             {notice}
@@ -99,9 +138,8 @@ export default function PlayPage() {
           </>
         ) : (
           <>
-            <GameSettingsCard />
+            {showHint && !vsFriend && <AiHintCard />}
             <GamePanelTabs />
-            <AiHintCard />
           </>
         )}
       </aside>

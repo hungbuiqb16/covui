@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useBoardAppearance } from '../appearance/useBoardAppearance'
-import { INITIAL_TIME_MS } from '../constants'
+import { timeControlMs } from '../constants'
 import { useGameStore } from '../store/useGameStore'
 import { moveSoundKind, playSound } from '../utils/sound'
 
@@ -23,7 +23,7 @@ export function useMoveSounds() {
       const color = state.playerColor
       if (
         state.phase === 'playing' &&
-        INITIAL_TIME_MS > LOW_TIME_MS &&
+        timeControlMs(state.timeControl) > LOW_TIME_MS &&
         prev.clocks[color] >= LOW_TIME_MS &&
         state.clocks[color] < LOW_TIME_MS &&
         state.clocks[color] > 0

@@ -2,11 +2,13 @@ import { Chess, DEFAULT_POSITION } from 'chess.js'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { getPlayEngine } from '@/services/stockfish'
-import { INITIAL_TIME_MS, MAX_HINTS, MIN_HINT_DEPTH } from '../constants'
-import type { Color, ColorPreference, DifficultyId, GameResult, Move, PromotionPiece, Square } from '../types'
+import { DEFAULT_TIME_CONTROL, DIFFICULTIES, MAX_HINTS, MIN_HINT_DEPTH, timeControlMs } from '../constants'
+import type { Color, ColorPreference, DifficultyId, GameResult, Move, Opponent, PromotionPiece, Square, TimeControl, FriendLink } from '../types'
 import { parseUciMove, requestAiMove, type AnalysisLine } from '../utils/engine'
 import { throttledStorage } from './throttledStorage'
 import { useAnalysisStore } from './useAnalysisStore'
+import { currentElo, ratedGames, useGameRecords } from './useGameRecords'
+import { nextElo } from '../utils/elo'
 
 // The Chess instance is the source of truth for the position; the store holds
 // a serializable snapshot of it for React to render.
@@ -14,6 +16,28 @@ const chess = new Chess()
 let aiAbort: AbortController | undefined
 
 type BoardMatrix = ReturnType<Chess['board']>
+
+/**
+ * What the local player does in a game against a remote opponent. The link (Bluetooth or Wi-Fi) registers
+ * itself with setRemoteSink and sends these to the other phone, which replays them with the
+ * matching remote* action.
+ */
+export type RemoteEvent =
+  | { type: 'move'; uci: string; ply: number; clockMs: number }
+  | { type: 'resign' }
+  | { type: 'draw-offer' }
+  | { type: 'draw-answer'; accept: boolean }
+  /** The local player's flag fell. */
+  | { type: 'flag' }
+  | { type: 'rematch' }
+
+let remoteSink: ((event: RemoteEvent) => void) | null = null
+
+export function setRemoteSink(sink: ((event: RemoteEvent) => void) | null) {
+  remoteSink = sink
+}
+
+const emit = (event: RemoteEvent) => remoteSink?.(event)
 
 /**
  * idle    – board set up, settings editable, waiting for the player to press Start
@@ -66,7 +90,20 @@ type GameState = {
   playerColor: Color
   colorPreference: ColorPreference
   difficulty: DifficultyId
+  timeControl: TimeControl
   orientation: Color
+
+  opponent: Opponent
+  /** Friend games: Bluetooth or Wi-Fi (the choice on the setup screen, then the current game's link). */
+  link: FriendLink
+  /** Nickname of the remote opponent. */
+  opponentName: string
+  /** The remote opponent is waiting for an answer to a draw offer. */
+  drawOfferIncoming: boolean
+  /** The link to the remote opponent is up. */
+  remoteConnected: boolean
+  /** Who asked for another game after this one (remote games). */
+  rematch: { me: boolean; peer: boolean }
 
   start: () => void
   selectSquare: (square: Square) => void
@@ -80,6 +117,7 @@ type GameState = {
   flip: () => void
   setDifficulty: (difficulty: DifficultyId) => void
   setColorPreference: (pref: ColorPreference) => void
+  setTimeControl: (timeControl: TimeControl) => void
   tick: (elapsedMs: number) => void
   /** First call reveals a nudge (uses one hint), second call reveals the move (free). */
   requestHint: () => void
@@ -89,6 +127,22 @@ type GameState = {
   reviewPly: (ply: number) => void
   /** Leave review mode and show the game-over overlay again. */
   exitReview: () => void
+
+  setOpponent: (opponent: Opponent) => void
+  setLink: (link: FriendLink) => void
+  /** Starts a game against the remote opponent with the settings both phones agreed on. */
+  startRemote: (game: { playerColor: Color; timeControl: TimeControl; opponentName: string; link: FriendLink }) => void
+  /** Plays the opponent's move; false if it doesn't fit the game (out of turn, wrong ply, illegal). */
+  remoteMove: (uci: string, ply: number, clockMs: number) => boolean
+  remoteResign: () => void
+  remoteDrawOffer: () => void
+  /** Answers the opponent's draw offer. */
+  answerDraw: (accept: boolean) => void
+  remoteDrawAnswer: (accept: boolean) => void
+  remoteFlag: () => void
+  /** The link to the opponent dropped: a game in progress ends without a result. */
+  abandon: () => void
+  requestRematch: () => void
 }
 
 /** What survives a page reload. The position is stored as its move list and replayed. */
@@ -102,7 +156,11 @@ type PersistedGame = Pick<
   | 'playerColor'
   | 'colorPreference'
   | 'difficulty'
+  | 'timeControl'
   | 'orientation'
+  | 'opponent'
+  | 'link'
+  | 'opponentName'
 > & { moves: string[] }
 
 const resolveColor = (pref: ColorPreference): Color =>
@@ -112,6 +170,8 @@ const resolveColor = (pref: ColorPreference): Color =>
 const previewColor = (pref: ColorPreference): Color => (pref === 'random' ? 'w' : pref)
 
 const opposite = (color: Color): Color => (color === 'w' ? 'b' : 'w')
+
+const fullClocks = (tc: TimeControl): Record<Color, number> => ({ w: timeControlMs(tc), b: timeControlMs(tc) })
 
 /** Moves played so far in UCI notation, e.g. ["e2e4", "e7e5"]. */
 const uciMoves = (history: Move[]) => history.map((m) => m.lan)
@@ -187,24 +247,60 @@ export const useGameStore = create<GameState>()(
 
       function finish(result: GameResult) {
         cancelAi()
-        set({ phase: 'over', result, aiThinking: false, selected: null, legalTargets: [], pendingPromotion: null, hint: null })
+        const { playerColor, difficulty, opponent, link } = get()
+        const outcome = result.winner === null ? 'draw' : result.winner === playerColor ? 'win' : 'loss'
+        // Games against the AI are rated, the AI's level giving its rating; not before the player's first move.
+        const played = chess.history({ verbose: true }).some((m) => m.color === playerColor)
+        if (opponent === 'ai' && played && result.reason !== 'abandoned') {
+          const { records, startElo } = useGameRecords.getState()
+          const before = currentElo(records, startElo)
+          const score = outcome === 'win' ? 1 : outcome === 'draw' ? 0.5 : 0
+          result = { ...result, elo: { before, after: nextElo(before, DIFFICULTIES[difficulty].elo, score, ratedGames(records)) } }
+        }
+        // A dropped link is nobody's win or loss.
+        if (result.reason !== 'abandoned') {
+          useGameRecords.getState().add({
+            at: Date.now(),
+            outcome,
+            reason: result.reason,
+            difficulty,
+            opponent,
+            ...(opponent === 'bluetooth' && { link }),
+            plies: chess.history().length,
+            ...(result.elo && { elo: result.elo }),
+          })
+        }
+        set({
+          phase: 'over',
+          result,
+          aiThinking: false,
+          selected: null,
+          legalTargets: [],
+          pendingPromotion: null,
+          hint: null,
+          drawOfferIncoming: false,
+        })
       }
 
       /** Apply a move on the board and update state; returns false if illegal. */
       function applyMove(from: string, to: string, promotion = 'q'): boolean {
+        const mover = chess.turn()
         try {
           chess.move({ from, to, promotion })
         } catch {
           return false
         }
-        set({ ...snapshot(), notice: null, hint: null })
+        // Fischer increment: the side that just moved gains time.
+        const { clocks, timeControl } = get()
+        const bonus = timeControl.increment * 1000
+        set({ ...snapshot(), notice: null, hint: null, ...(bonus && { clocks: { ...clocks, [mover]: clocks[mover] + bonus } }) })
         const result = detectResult()
         if (result) finish(result)
         return true
       }
 
       function scheduleAi() {
-        if (!isPlaying() || chess.turn() === get().playerColor) return
+        if (!isPlaying() || get().opponent !== 'ai' || chess.turn() === get().playerColor) return
 
         cancelAi()
         const controller = new AbortController()
@@ -233,6 +329,24 @@ export const useGameStore = create<GameState>()(
           })
       }
 
+      /** After the local player's move: the AI replies, or the move goes to the remote opponent. */
+      function afterPlayerMove() {
+        if (get().opponent === 'ai') {
+          scheduleAi()
+          return
+        }
+        const { history, clocks, playerColor, drawOfferIncoming } = get()
+        // Moving instead of answering declines the opponent's draw offer.
+        if (drawOfferIncoming) {
+          set({ drawOfferIncoming: false })
+          emit({ type: 'draw-answer', accept: false })
+        }
+        const last = history[history.length - 1]
+        if (last) emit({ type: 'move', uci: last.lan, ply: history.length, clockMs: clocks[playerColor] })
+      }
+
+      const remotePlaying = () => isPlaying() && get().opponent === 'bluetooth'
+
       function resetToIdle() {
         cancelAi()
         chess.reset()
@@ -243,10 +357,12 @@ export const useGameStore = create<GameState>()(
           result: null,
           aiThinking: false,
           notice: null,
-          clocks: { w: INITIAL_TIME_MS, b: INITIAL_TIME_MS },
+          clocks: fullClocks(get().timeControl),
           hint: null,
           hintsUsed: 0,
           drawOfferPly: null,
+          drawOfferIncoming: false,
+          rematch: { me: false, peer: false },
           reviewing: false,
           review: null,
           playerColor: color,
@@ -260,7 +376,7 @@ export const useGameStore = create<GameState>()(
         result: null,
         aiThinking: false,
         notice: null,
-        clocks: { w: INITIAL_TIME_MS, b: INITIAL_TIME_MS },
+        clocks: fullClocks(DEFAULT_TIME_CONTROL),
         hint: null,
         hintsUsed: 0,
         drawOfferPly: null,
@@ -269,10 +385,18 @@ export const useGameStore = create<GameState>()(
         playerColor: 'w',
         colorPreference: 'w',
         difficulty: 'hard',
+        timeControl: DEFAULT_TIME_CONTROL,
         orientation: 'w',
+        opponent: 'ai',
+        link: 'bluetooth',
+        opponentName: '',
+        drawOfferIncoming: false,
+        remoteConnected: false,
+        rematch: { me: false, peer: false },
 
         start: () => {
-          if (get().phase !== 'idle') return
+          // Remote games are started by the link (startRemote), once both phones agree.
+          if (get().phase !== 'idle' || get().opponent !== 'ai') return
           const playerColor = resolveColor(get().colorPreference)
           void getPlayEngine().newGame()
           set({ phase: 'playing', playerColor, orientation: playerColor, notice: null })
@@ -292,7 +416,7 @@ export const useGameStore = create<GameState>()(
               set({ pendingPromotion: { from: selected, to: square } })
               return
             }
-            if (applyMove(selected, square)) scheduleAi()
+            if (applyMove(selected, square)) afterPlayerMove()
             return
           }
 
@@ -308,7 +432,7 @@ export const useGameStore = create<GameState>()(
         promote: (piece) => {
           const pending = get().pendingPromotion
           if (!pending || !isPlaying()) return
-          if (applyMove(pending.from, pending.to, piece)) scheduleAi()
+          if (applyMove(pending.from, pending.to, piece)) afterPlayerMove()
         },
 
         cancelPromotion: () => set({ pendingPromotion: null, selected: null, legalTargets: [] }),
@@ -316,7 +440,8 @@ export const useGameStore = create<GameState>()(
         newGame: resetToIdle,
 
         undo: () => {
-          if (!isPlaying() || chess.history().length === 0) return
+          // No take-backs against a person.
+          if (!isPlaying() || get().opponent !== 'ai' || chess.history().length === 0) return
           cancelAi()
           // Take back moves until it is the player's turn again (player move + AI reply).
           chess.undo()
@@ -329,6 +454,7 @@ export const useGameStore = create<GameState>()(
 
         resign: () => {
           if (!isPlaying()) return
+          if (get().opponent === 'bluetooth') emit({ type: 'resign' })
           finish({ winner: opposite(get().playerColor), reason: 'resign' })
         },
 
@@ -339,6 +465,11 @@ export const useGameStore = create<GameState>()(
           if (!isPlaying() || ply === 0 || get().aiThinking || chess.turn() !== get().playerColor) return
           if (get().drawOfferPly === ply) {
             set({ notice: 'Bạn đã đề nghị hòa ở nước này. Hãy đi tiếp rồi thử lại.' })
+            return
+          }
+          if (get().opponent === 'bluetooth') {
+            set({ drawOfferPly: ply, notice: 'Đã gửi lời đề nghị hòa, chờ đối thủ trả lời…' })
+            emit({ type: 'draw-offer' })
             return
           }
           const analysis = useAnalysisStore.getState()
@@ -370,19 +501,29 @@ export const useGameStore = create<GameState>()(
           resetToIdle()
         },
 
+        setTimeControl: (timeControl) => {
+          if (get().phase !== 'idle') return
+          set({ timeControl, clocks: fullClocks(timeControl) })
+        },
+
         tick: (elapsedMs) => {
           if (!isPlaying()) return
           const turn = chess.turn()
           const remaining = Math.max(0, get().clocks[turn] - elapsedMs)
           set({ clocks: { ...get().clocks, [turn]: remaining } })
           if (remaining > 0) return
+          if (get().opponent === 'bluetooth') {
+            // Each phone calls its own player's flag; the opponent's comes as a message, so both agree.
+            if (turn !== get().playerColor) return
+            emit({ type: 'flag' })
+          }
           const winner = opposite(turn)
           finish(canMate(winner) ? { winner, reason: 'timeout' } : { winner: null, reason: 'timeout-insufficient' })
         },
 
         requestHint: () => {
-          const { hint, hintsUsed, playerColor, aiThinking } = get()
-          if (!isPlaying() || aiThinking || chess.turn() !== playerColor) return
+          const { hint, hintsUsed, playerColor, aiThinking, opponent } = get()
+          if (!isPlaying() || opponent !== 'ai' || aiThinking || chess.turn() !== playerColor) return
           if (hint) {
             if (hint.level === 1) set({ hint: { ...hint, level: 2 } })
             return
@@ -397,6 +538,90 @@ export const useGameStore = create<GameState>()(
         resume: () => scheduleAi(),
 
         exitReview: () => set({ reviewing: false, review: null }),
+
+        setOpponent: (opponent) => {
+          if (get().phase === 'idle') set({ opponent })
+        },
+
+        setLink: (link) => {
+          if (get().phase === 'idle') set({ link })
+        },
+
+        startRemote: ({ playerColor, timeControl, opponentName, link }) => {
+          cancelAi()
+          chess.reset()
+          set({
+            ...snapshot(),
+            phase: 'playing',
+            result: null,
+            aiThinking: false,
+            notice: null,
+            clocks: fullClocks(timeControl),
+            hint: null,
+            hintsUsed: 0,
+            drawOfferPly: null,
+            drawOfferIncoming: false,
+            rematch: { me: false, peer: false },
+            reviewing: false,
+            review: null,
+            playerColor,
+            orientation: playerColor,
+            timeControl,
+            opponent: 'bluetooth',
+            link,
+            opponentName,
+          })
+        },
+
+        remoteMove: (uci, ply, clockMs) => {
+          if (!remotePlaying() || chess.turn() === get().playerColor || ply !== chess.history().length + 1) return false
+          const mover = chess.turn()
+          const { from, to, promotion } = parseUciMove(uci)
+          if (!applyMove(from, to, promotion)) return false
+          // The opponent's own clock is the reference for their time (it already includes the increment).
+          if (Number.isFinite(clockMs)) set((s) => ({ clocks: { ...s.clocks, [mover]: Math.max(0, clockMs) } }))
+          return true
+        },
+
+        remoteResign: () => {
+          if (remotePlaying()) finish({ winner: get().playerColor, reason: 'resign' })
+        },
+
+        remoteDrawOffer: () => {
+          if (remotePlaying()) set({ drawOfferIncoming: true })
+        },
+
+        answerDraw: (accept) => {
+          if (!remotePlaying() || !get().drawOfferIncoming) return
+          set({ drawOfferIncoming: false })
+          emit({ type: 'draw-answer', accept })
+          if (accept) finish({ winner: null, reason: 'agreement' })
+        },
+
+        remoteDrawAnswer: (accept) => {
+          if (!remotePlaying()) return
+          if (accept) finish({ winner: null, reason: 'agreement' })
+          else set({ notice: 'Đối thủ từ chối lời đề nghị hòa.' })
+        },
+
+        remoteFlag: () => {
+          const { playerColor, clocks } = get()
+          // Only the side to move can run out of time.
+          if (!remotePlaying() || chess.turn() === playerColor) return
+          set({ clocks: { ...clocks, [opposite(playerColor)]: 0 } })
+          finish(canMate(playerColor) ? { winner: playerColor, reason: 'timeout' } : { winner: null, reason: 'timeout-insufficient' })
+        },
+
+        abandon: () => {
+          if (remotePlaying()) finish({ winner: null, reason: 'abandoned' })
+        },
+
+        requestRematch: () => {
+          const { phase, opponent, rematch, remoteConnected } = get()
+          if (phase !== 'over' || opponent !== 'bluetooth' || rematch.me || !remoteConnected) return
+          set({ rematch: { ...rematch, me: true } })
+          emit({ type: 'rematch' })
+        },
 
         reviewPly: (ply) => {
           const { phase, history } = get()
@@ -430,13 +655,26 @@ export const useGameStore = create<GameState>()(
         playerColor: s.playerColor,
         colorPreference: s.colorPreference,
         difficulty: s.difficulty,
+        timeControl: s.timeControl,
         orientation: s.orientation,
+        opponent: s.opponent,
+        link: s.link,
+        opponentName: s.opponentName,
       }),
       merge: (persisted, current) => {
         const { moves, ...saved } = (persisted ?? {}) as Partial<PersistedGame>
-        if (!replay(moves ?? [])) {
-          // Corrupt save: keep only the preferences.
-          return { ...current, colorPreference: saved.colorPreference ?? 'w', difficulty: saved.difficulty ?? 'hard' }
+        // Corrupt save, or a game against a phone that is no longer connected: keep only the preferences.
+        const lostRemoteGame = saved.opponent === 'bluetooth' && saved.phase === 'playing'
+        if (lostRemoteGame || !replay(moves ?? [])) {
+          chess.reset()
+          return {
+            ...current,
+            colorPreference: saved.colorPreference ?? 'w',
+            difficulty: saved.difficulty ?? 'hard',
+            timeControl: saved.timeControl ?? DEFAULT_TIME_CONTROL,
+            opponent: saved.opponent ?? 'ai',
+            link: saved.link ?? 'bluetooth',
+          }
         }
         return { ...current, ...saved, ...snapshot() }
       },

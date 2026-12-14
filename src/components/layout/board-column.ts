@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 
-/** Viewport height minus the mobile top bar (0 on desktop), see AppLayout. */
-const VIEW_HEIGHT = 'calc(100svh - var(--app-header-h, 0px))'
+/** Viewport height minus the mobile top bar and tab bar (0 on desktop), see AppLayout. */
+const VIEW_HEIGHT = 'calc(100svh - var(--app-header-h, 0px) - var(--app-footer-h, 0px))'
 
 /** Page with a board column and a side panel (side by side from xl). Its width is the cqw of the board column. */
 export const BOARD_PAGE_CLASS = '@container grid xl:grid-cols-[minmax(0,1fr)_minmax(340px,420px)]'

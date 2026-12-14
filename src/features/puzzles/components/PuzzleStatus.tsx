@@ -1,4 +1,5 @@
 import { BarChart3, ChevronRight, Eye, Lightbulb, Loader2, RotateCcw } from 'lucide-react'
+import { PieceIcon } from '@/features/game'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -80,9 +81,7 @@ export function PuzzleStatus() {
   return (
     <Card className="gap-3 rounded-xl p-3 shadow-none">
       <div className="flex items-center gap-2.5">
-        <span
-          className={cn('size-5 shrink-0 rounded ring-1 ring-black/40', orientation === 'w' ? 'bg-[#f0f0f0]' : 'bg-[#403d39]')}
-        />
+        <PieceIcon type="k" color={orientation} className="size-6 shrink-0" />
         <p
           className={cn(
             'flex-1 text-sm font-semibold',

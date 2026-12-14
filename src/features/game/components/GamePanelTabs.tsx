@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/utils/cn'
-import { DIFFICULTIES, GAME_OVER_TEXT, INITIAL_TIME_MS } from '../constants'
+import { DIFFICULTIES, GAME_OVER_TEXT, LINK_LABEL } from '../constants'
 import { useAnalysisStore } from '../store/useAnalysisStore'
 import { useGameStore } from '../store/useGameStore'
 import type { Move } from '../types'
@@ -42,7 +42,15 @@ function AnalysisTab() {
   const reviewedMove = useGameStore((s) => (s.review ? s.history[s.review.ply - 1] : undefined))
   // Best-move lines would give the answer away mid-game; reveal them only after the game.
   const showLines = phase === 'over'
+  const vsPerson = useGameStore((s) => s.opponent === 'bluetooth')
 
+  if (phase === 'playing' && vsPerson) {
+    return (
+      <p className="flex items-center justify-center gap-1.5 py-6 text-center text-sm text-muted-foreground">
+        <Lock className="size-4 shrink-0" /> Phân tích Stockfish sẽ có sau khi ván đấu kết thúc.
+      </p>
+    )
+  }
   if (phase === 'idle') {
     return <p className="py-6 text-center text-sm text-muted-foreground">Nhấn <b>Bắt đầu ván đấu</b> để Stockfish phân tích.</p>
   }
@@ -96,14 +104,15 @@ function AnalysisTab() {
           độ sâu {depth}
         </span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-track" aria-label="Thanh đánh giá">
+      {/* White's share on a dark track, so it reads in the light theme too. */}
+      <div className="h-2 overflow-hidden rounded-full bg-neutral-700 ring-1 ring-black/10 dark:bg-track dark:ring-0" aria-label="Thanh đánh giá">
         <div className="h-full rounded-full bg-white transition-[width] duration-500" style={{ width: `${whiteShare(best.score)}%` }} />
       </div>
 
       {!showLines && (
         <p className="flex items-center gap-1.5 rounded-md bg-panel-2 px-3 py-2 text-xs text-muted-foreground">
           <Lock className="size-3.5 shrink-0" />
-          Các nước đi tốt nhất sẽ hiện sau khi ván đấu kết thúc. Dùng thẻ Gợi ý nếu cần trợ giúp.
+          Các nước đi tốt nhất sẽ hiện sau khi ván đấu kết thúc. Bấm nút 💡 nếu cần gợi ý.
         </p>
       )}
 
@@ -216,11 +225,13 @@ function InfoTab() {
   const phase = useGameStore((s) => s.phase)
   const fen = useGameStore((s) => s.fen)
   const moves = useGameStore((s) => s.history.length)
+  const timeControl = useGameStore((s) => s.timeControl)
+  const opponent = useGameStore((s) => (s.opponent === 'bluetooth' ? `${s.opponentName || 'Bạn bè'} · ${LINK_LABEL[s.link]}` : null))
 
   const rows = [
-    ['Đối thủ', `Stockfish AI · ${difficulty.label} (~${difficulty.elo})`],
+    ['Đối thủ', opponent ?? `Stockfish AI · ${difficulty.label} (~${difficulty.elo})`],
     ['Bạn cầm quân', playerColor === 'w' ? 'Trắng' : 'Đen'],
-    ['Thời gian', `${INITIAL_TIME_MS / 60000} phút mỗi bên`],
+    ['Thời gian', `${timeControl.minutes} phút${timeControl.increment ? ` + ${timeControl.increment} giây/nước` : ''} mỗi bên`],
     ['Số nước', String(moves)],
     ['Trạng thái', result ? GAME_OVER_TEXT[result.reason] : phase === 'idle' ? 'Chưa bắt đầu' : 'Đang diễn ra'],
   ]

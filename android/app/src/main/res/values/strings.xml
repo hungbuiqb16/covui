@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Cờ Vua</string>
+    <string name="title_activity_main">Cờ Vua</string>
+    <string name="package_name">com.neko.covui</string>
+    <string name="custom_url_scheme">com.neko.covui</string>
+</resources>

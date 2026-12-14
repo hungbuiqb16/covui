@@ -8,25 +8,10 @@ import { ECO_GROUPS, FIRST_MOVES, type FirstMoveFilter } from '../constants'
 import type { Opening } from '../data/book'
 import { useBook } from '../store/useBook'
 import { useExplorer } from '../store/useExplorer'
+import { buildSearchIndex, searchOpenings } from '../utils/search'
 
 /** Most openings shown while searching (the list stays fast to render). */
 const MAX_RESULTS = 200
-const FIRST_MOVE_KEYS = new Set<string>(FIRST_MOVES.map((f) => f.value))
-
-/** Letters that NFD does not split into a base letter + accent. */
-const FOLD: Record<string, string> = { ø: 'o', æ: 'ae', œ: 'oe', ß: 'ss', ł: 'l', đ: 'd' }
-
-/** Lower case without diacritics, so "gruenfeld" / "Grünfeld", "moller" / "Møller" and "Queen's" / "Queen’s" match. */
-const normalize = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .replace(/[øæœßłđ]/g, (c) => FOLD[c])
-    .replace(/’/g, "'")
-
-/** Moves compared without check / mate signs, so "qh5" finds "Qh5+". */
-const bareMoves = (s: string) => s.replace(/[+#]/g, '')
 
 type Family = { name: string; openings: Opening[] }
 
@@ -103,24 +88,12 @@ export function OpeningLibrary() {
   const deferredQuery = useDeferredValue(query)
 
   // Searchable text of each opening, computed once per book.
-  const index = useMemo(
-    () => book?.openings.map((o) => ({ name: normalize(o.name), moves: bareMoves(o.san.join(' ').toLowerCase()) })) ?? [],
-    [book],
-  )
+  const index = useMemo(() => (book ? buildSearchIndex(book) : []), [book])
 
   const { families, count, truncated } = useMemo(() => {
     if (!book) return { families: [] as Family[], count: 0, truncated: false }
-    const q = normalize(deferredQuery.trim())
-    // "1. e4 c5 2.Nf3" → "e4 c5 nf3", matched against the start of the line.
-    const moves = bareMoves(q).replace(/\d+\.+/g, ' ').split(/\s+/).filter(Boolean).join(' ')
-
-    const matches = book.openings.filter((o) => {
-      if (eco && o.eco[0] !== eco) return false
-      if (first && (first === 'other' ? FIRST_MOVE_KEYS.has(o.uci[0]) : o.uci[0] !== first)) return false
-      if (!q) return true
-      const text = index[o.id]
-      return text.name.includes(q) || o.eco.toLowerCase().startsWith(q) || (moves !== '' && text.moves.startsWith(moves))
-    })
+    const q = deferredQuery.trim()
+    const matches = searchOpenings(book, index, q, eco, first)
 
     const shown = q ? matches.slice(0, MAX_RESULTS) : matches
     const byName = new Map<string, Family>()

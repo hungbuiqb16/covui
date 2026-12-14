@@ -1,8 +1,10 @@
-import { BarChart3, Flag, Handshake, History, Trophy } from 'lucide-react'
+import { BarChart3, Flag, Handshake, History, LogOut, RotateCcw, Trophy } from 'lucide-react'
+import { cn } from '@/utils/cn'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { ANALYZE_LAST_GAME_PARAM, ROUTES } from '@/constants/routes'
 import { GAME_OVER_TEXT } from '../constants'
+import { formatEloChange } from '../utils/elo'
 import { useGameStore } from '../store/useGameStore'
 
 /** Title and icon for each result: a trophy for a win, a white flag for a loss, a handshake for a draw. */
@@ -20,6 +22,10 @@ export function GameOverOverlay() {
   const hasMoves = useGameStore((s) => s.history.length > 0)
   const newGame = useGameStore((s) => s.newGame)
   const reviewPly = useGameStore((s) => s.reviewPly)
+  const vsPerson = useGameStore((s) => s.opponent === 'bluetooth')
+  const connected = useGameStore((s) => s.remoteConnected)
+  const rematch = useGameStore((s) => s.rematch)
+  const requestRematch = useGameStore((s) => s.requestRematch)
 
   if (!result || reviewing) return null
 
@@ -33,6 +39,32 @@ export function GameOverOverlay() {
         <Icon className={`size-8 sm:size-10 ${iconClass}`} />
         <div className="text-2xl font-bold sm:text-3xl">{title}</div>
         <div className="text-muted-foreground">{GAME_OVER_TEXT[result.reason]}</div>
+        {result.elo && (
+          <div className="flex items-center gap-2 rounded-full border border-gold/50 bg-gold/10 px-3 py-1 text-sm font-semibold">
+            Elo <span className="text-gold tabular-nums">{result.elo.after}</span>
+            <span
+              className={cn(
+                'tabular-nums',
+                result.elo.after > result.elo.before ? 'text-green-500' : result.elo.after < result.elo.before ? 'text-red-500' : 'text-muted-foreground',
+              )}
+            >
+              ({formatEloChange(result.elo.after - result.elo.before)})
+            </span>
+          </div>
+        )}
+        {vsPerson && (
+          <div className="text-sm font-medium text-gold">
+            {!connected
+              ? result.reason === 'abandoned'
+                ? null
+                : 'Đối thủ đã rời phòng'
+              : rematch.peer && !rematch.me
+                ? 'Đối thủ muốn chơi lại!'
+                : rematch.me
+                  ? 'Đang chờ đối thủ đồng ý…'
+                  : null}
+          </div>
+        )}
         <div className="mt-2 flex flex-wrap justify-center gap-2">
           {hasMoves && (
             <Button variant="outline" onClick={() => reviewPly(Number.MAX_SAFE_INTEGER)} className="gap-1.5">
@@ -49,9 +81,20 @@ export function GameOverOverlay() {
               <BarChart3 /> Phân tích
             </Button>
           )}
-          <Button onClick={newGame} className="font-semibold">
-            Ván mới
-          </Button>
+          {vsPerson && connected ? (
+            <>
+              <Button variant="outline" onClick={newGame} className="gap-1.5">
+                <LogOut /> Rời phòng
+              </Button>
+              <Button onClick={requestRematch} disabled={rematch.me} className="gap-1.5 font-semibold">
+                <RotateCcw /> {rematch.peer && !rematch.me ? 'Đồng ý chơi lại' : 'Chơi lại'}
+              </Button>
+            </>
+          ) : (
+            <Button onClick={newGame} className="font-semibold">
+              Ván mới
+            </Button>
+          )}
         </div>
       </div>
     </div>

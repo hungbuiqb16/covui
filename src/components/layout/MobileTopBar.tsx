@@ -1,17 +1,28 @@
-import { NavLink } from 'react-router'
+import { Settings } from 'lucide-react'
+import { Link, NavLink } from 'react-router'
 import logo from '@/assets/images/logo.png'
-import { SidebarTrigger } from '@/components/ui/sidebar'
 import { ROUTES } from '@/constants/routes'
 
-/** Only on mobile, where the sidebar is hidden: gives access to the sidebar drawer. Height = --app-header-h. */
+/**
+ * App bar on phones (and the Android app), shown on Home only. Phones have no sidebar: pages are
+ * reached through the bottom tab bar. Height = --app-header-h (includes the status bar inset).
+ */
 export function MobileTopBar() {
   return (
-    <header className="sticky top-0 z-20 flex h-12 items-center gap-2 border-b bg-sidebar px-3 md:hidden">
-      <SidebarTrigger />
-      <NavLink to={ROUTES.HOME} className="flex items-center gap-2">
-        <img src={logo} alt="" aria-hidden className="size-7" />
-        <span className="text-lg font-bold">Cờ Vui</span>
-      </NavLink>
+    <header className="sticky top-0 z-20 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
+      <div className="flex h-14 items-center gap-1 px-4">
+        <NavLink to={ROUTES.HOME} className="mr-auto flex items-center gap-2.5">
+          <img src={logo} alt="" aria-hidden className="size-9" />
+          <span className="text-xl font-bold tracking-tight">Cờ Vua</span>
+        </NavLink>
+        <Link
+          to={ROUTES.SETTINGS}
+          aria-label="Cài đặt"
+          className="grid size-10 place-items-center rounded-full text-foreground/85 transition-colors hover:bg-foreground/5 active:bg-foreground/10"
+        >
+          <Settings className="size-6" />
+        </Link>
+      </div>
     </header>
   )
 }

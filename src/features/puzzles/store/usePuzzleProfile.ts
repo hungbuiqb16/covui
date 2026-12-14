@@ -43,6 +43,8 @@ type ProfileState = {
   record: (puzzle: Puzzle, result: { mode: PuzzleMode; solved: boolean; ms: number; day?: string }) => number
   recordRun: (run: RunRecord) => void
   resetProfile: () => void
+  /** Starting rating from the level the player picked; ignored once a puzzle has been rated. */
+  seedRating: (rating: number) => void
 }
 
 /** Puzzle rating and history, saved in localStorage. */
@@ -82,6 +84,10 @@ export const usePuzzleProfile = create<ProfileState>()(
 
       recordRun: (run) => set((s) => ({ runs: [...s.runs, run].slice(-MAX_RUNS) })),
 
+      seedRating: (rating) => {
+        if (get().attempts.some((a) => a.before !== a.after)) return
+        set({ rating: { ...INITIAL_RATING, rating } })
+      },
       resetProfile: () => set({ rating: INITIAL_RATING, attempts: [], runs: [], streak: 0, bestStreak: 0 }),
     }),
     { name: 'chessmaster-puzzles', version: 1 },

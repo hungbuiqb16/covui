@@ -4,7 +4,7 @@ import { ROUTES } from '@/constants/routes'
 import { MODES, THEMES, type PuzzleMode, type ThemeKey } from '../constants'
 import { usePuzzleSession } from '../store/usePuzzleSession'
 
-/** Query keys of the Puzzles page, e.g. `/puzzles?mode=themed&theme=pin`. */
+/** Query keys of the puzzle solving page, e.g. `/puzzles/play?mode=themed&theme=pin`. */
 export const PUZZLE_QUERY = { mode: 'mode', theme: 'theme' } as const
 
 const isMode = (v: string | null): v is PuzzleMode => MODES.some((m) => m.value === v)
@@ -25,9 +25,9 @@ export function usePuzzleQuery() {
   }, [search, pathname, navigate])
 }
 
-/** Link to the Puzzles page opening a mode (and theme). */
+/** Link to the puzzle solving page opening a mode (and theme). */
 export function puzzlesUrl(mode: PuzzleMode, theme?: ThemeKey) {
   const params = new URLSearchParams({ [PUZZLE_QUERY.mode]: mode })
   if (theme) params.set(PUZZLE_QUERY.theme, theme)
-  return `${ROUTES.PUZZLES}?${params}`
+  return `${ROUTES.PUZZLE_PLAY}?${params}`
 }

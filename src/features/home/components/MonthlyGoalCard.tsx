@@ -1,6 +1,7 @@
 import { Card } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
-import { MONTHLY_GOAL } from '../data/mock'
+import { recordsThisMonth, useGameRecords } from '@/features/game'
+import { MONTHLY_GAME_TARGET } from '../data/content'
 
 function TargetIcon() {
   return (
@@ -16,7 +17,10 @@ function TargetIcon() {
 }
 
 export function MonthlyGoalCard() {
-  const { description, current, target } = MONTHLY_GOAL
+  const records = useGameRecords((s) => s.records)
+  const current = recordsThisMonth(records).length
+  const target = MONTHLY_GAME_TARGET
+  const description = `Chơi ${target} ván trong tháng này`
   const percent = Math.min(100, Math.round((current / target) * 100))
 
   return (

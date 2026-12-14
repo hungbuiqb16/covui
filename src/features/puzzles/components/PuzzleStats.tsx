@@ -1,4 +1,5 @@
-import { AlertTriangle, ArrowLeft, BarChart3, HeartPulse, History, LineChart, Shapes, Timer, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, HeartPulse, History, LineChart, Shapes, Timer, type LucideIcon } from 'lucide-react'
+import { PageHeader } from '@/components/common/PageHeader'
 import { useMemo, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -66,22 +67,13 @@ export function PuzzleStats() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 p-4 lg:p-5">
-      <div className="flex items-center gap-3">
-        <Button asChild variant="outline" size="sm" className="gap-1.5 bg-card">
-          <Link to={ROUTES.PUZZLES}>
-            <ArrowLeft /> Câu đố
-          </Link>
-        </Button>
-        <h1 className="flex items-center gap-2 text-xl font-bold">
-          <BarChart3 className="size-5 text-gold" /> Thống kê câu đố
-        </h1>
-      </div>
+      <PageHeader title="Thống kê câu đố" fallback={ROUTES.PUZZLES} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Tile
           label="Điểm câu đố"
-          value={`${Math.round(rating.rating)}${provisional ? '?' : ''}`}
-          hint={provisional ? 'Đang xác định' : `±${Math.round(rating.rd * 2)}`}
+          value={String(Math.round(rating.rating))}
+          hint={provisional ? 'Tạm tính, sẽ chính xác hơn sau vài chục câu' : `±${Math.round(rating.rd * 2)}`}
         />
         <Tile label="Độ chính xác" value={summary.accuracy === null ? '–' : `${summary.accuracy}%`} hint={`${summary.total} câu`} />
         <Tile label="Đúng / Sai" value={`${summary.solved} / ${summary.failed}`} />

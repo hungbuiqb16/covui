@@ -13,13 +13,14 @@ const MULTI_PV = 3
  * Analyses the current position (top 3 lines) during the game and, once it is over,
  * the final position (unless it has no legal moves).
  * Paused while Stockfish is thinking or the game review runs, so engines don't compete for the CPU.
+ * Off during a game against a person: the evaluation would help one side.
  */
 export function useEngineAnalysis() {
   const fen = useGameStore((s) => s.review?.fen ?? s.fen)
   const turn = useGameStore((s) => s.review?.turn ?? s.turn)
   const enabled = useGameStore(
     (s) =>
-      s.phase === 'playing' ||
+      (s.phase === 'playing' && s.opponent === 'ai') ||
       // After the game: the final position, unless it has no moves or the full review panel
       // (which has its own evaluations) is open.
       (s.phase === 'over' && !s.reviewing && s.result?.reason !== 'checkmate' && s.result?.reason !== 'stalemate'),

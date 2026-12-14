@@ -18,7 +18,6 @@ import { SidebarTools } from './SidebarTools'
 
 function NavMenu({ items }: { items: NavItem[] }) {
   const { pathname } = useLocation()
-  const { setOpenMobile } = useSidebar()
 
   return (
     <SidebarMenu className="gap-0.5">
@@ -35,7 +34,7 @@ function NavMenu({ items }: { items: NavItem[] }) {
                 'data-[active=true]:border-gold/40 data-[active=true]:bg-gradient-to-r data-[active=true]:from-gold/40 data-[active=true]:to-gold/15',
               )}
             >
-              <NavLink to={item.path} onClick={() => setOpenMobile(false)}>
+              <NavLink to={item.path}>
                 <item.icon className={active ? 'text-gold' : 'text-muted-foreground'} strokeWidth={1.8} />
                 <div className="min-w-0">
                   <div className="text-sm leading-tight font-semibold">{item.title}</div>
@@ -52,13 +51,17 @@ function NavMenu({ items }: { items: NavItem[] }) {
   )
 }
 
+/** Desktop/tablet navigation (md and up). Phones use the bottom tab bar instead, so it is not rendered there. */
 export function AppSidebar() {
+  const { isMobile } = useSidebar()
+  if (isMobile) return null
+
   return (
     <Sidebar className="border-r">
       <SidebarHeader className="h-14 justify-center px-5">
         <NavLink to={ROUTES.HOME} className="flex items-center gap-2">
           <img src={logo} alt="" aria-hidden className="size-8" />
-          <span className="text-xl font-bold tracking-tight">Cờ Vui</span>
+          <span className="text-xl font-bold tracking-tight">Cờ Vua</span>
         </NavLink>
       </SidebarHeader>
 

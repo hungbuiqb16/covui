@@ -17,6 +17,18 @@ export async function requestAiMove(position: EnginePosition, difficulty: Diffic
   const { engine: strength } = DIFFICULTIES[difficulty]
   const started = performance.now()
 
+  // The weakest levels sometimes play any legal move, as a beginner would.
+  if (strength.blunder && Math.random() < strength.blunder) {
+    const chess = new Chess(position.fen)
+    for (const uci of position.moves) chess.move(parseUciMove(uci))
+    const moves = chess.moves({ verbose: true })
+    if (moves.length) {
+      await new Promise((r) => setTimeout(r, MIN_THINK_MS))
+      const m = moves[Math.floor(Math.random() * moves.length)]
+      return signal.aborted ? null : m.from + m.to + (m.promotion ?? '')
+    }
+  }
+
   const { bestMove } = await getPlayEngine().search({
     ...position,
     go: strength.go,
