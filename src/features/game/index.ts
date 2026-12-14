@@ -21,6 +21,7 @@ export type * from './types'
 
 // Building blocks shared with other features (e.g. the Analysis board).
 export { BoardView, type BoardMatrix } from './components/BoardView'
+export { PieceIcon } from './components/PieceIcon'
 export { boardAxes } from './utils/board'
 export { MoveSan } from './components/MoveSan'
 export { PromotionChooser } from './components/PromotionPicker'

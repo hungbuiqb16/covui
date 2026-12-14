@@ -1,0 +1,303 @@
+import type { Lesson } from './types'
+
+/** Course: middlegame strategy for improving beginners. */
+export const MIDDLEGAME: Lesson[] = [
+  {
+    id: 'middlegame-center',
+    title: 'Trung tâm và phát triển quân',
+    summary: 'Chiếm trung tâm, đưa quân ra nhanh và nhập thành sớm',
+    steps: [
+      {
+        kind: 'info',
+        text: 'Bốn ô **d4, e4, d5, e5** là **trung tâm** bàn cờ. Quân đứng ở trung tâm kiểm soát nhiều ô nhất và dễ chuyển sang cả hai cánh.',
+        fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+        highlights: ['d4', 'e4', 'd5', 'e5'],
+      },
+      {
+        kind: 'info',
+        text: 'Ở đây cả hai bên đều chơi đúng nguyên tắc: một Tốt ở trung tâm, **Mã** và **Tượng** đã ra quân, nhắm vào trung tâm và điểm yếu **f7**, **f2**.\n\nNước tiếp theo hợp lý của Trắng là **nhập thành**.',
+        fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4',
+        arrows: [['f3', 'e5'], ['c4', 'f7'], ['c6', 'd4'], ['c5', 'f2']],
+      },
+      {
+        kind: 'info',
+        text: 'Ba nguyên tắc dễ nhớ:\n\n**1.** Đưa Mã và Tượng ra trước, đừng đi một quân hai lần nếu không cần.\n\n**2.** Đừng đưa Hậu ra quá sớm: nó sẽ bị quân nhỏ đuổi và bạn mất nước đi.\n\n**3.** Nhập thành sớm để Vua an toàn và nối hai Xe.',
+      },
+      {
+        kind: 'move',
+        instructional: true,
+        text: 'Trắng đi. Đen chơi thụ động với ...d6. Hãy **chiếm trung tâm** bằng nước Tốt **d4**.',
+        fen: 'rnbqkbnr/ppp2ppp/3p4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3',
+        solution: ['d2d4'],
+        success: 'Tốt lắm! Hai Tốt e4 và d4 chiếm trung tâm, mở đường cho Tượng c1 và tấn công Tốt e5.',
+      },
+    ],
+  },
+  {
+    id: 'middlegame-king-safety',
+    title: 'An toàn của Vua',
+    summary: 'Nhập thành, giữ lá chắn Tốt và tránh để Vua ở giữa',
+    steps: [
+      {
+        kind: 'info',
+        text: 'Sau khi **nhập thành**, Vua được ba Tốt **f2, g2, h2** che chắn. Đó là **lá chắn Tốt**. Đừng đẩy các Tốt này nếu không có lý do rõ ràng: mỗi bước đẩy để lại một ô yếu cho đối phương.',
+        fen: 'r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1 w - - 1 6',
+        highlights: ['f2', 'g2', 'h2', 'g1'],
+      },
+      {
+        kind: 'info',
+        text: 'Khi trung tâm đã mở, **Vua ở giữa** rất nguy hiểm. Xe Đen đã đứng trên **cột e**, Tượng b4 ghim Mã c3. Trắng cần đưa Vua đi ngay.',
+        fen: 'r1bqr1k1/ppp2ppp/2np1n2/8/1b6/2NP1N2/PPP1BPPP/R1BQK2R w KQ - 0 8',
+        arrows: [['e8', 'e2'], ['b4', 'c3']],
+        highlights: ['e1'],
+      },
+      {
+        kind: 'move',
+        text: 'Trắng đi. Hãy đưa Vua về nơi an toàn.',
+        fen: 'r1bqr1k1/ppp2ppp/2np1n2/8/1b6/2NP1N2/PPP1BPPP/R1BQK2R w KQ - 0 8',
+        solution: ['e1g1'],
+        success: 'Chính xác! Sau khi **nhập thành**, Vua nấp sau lá chắn Tốt và Xe h1 vào cuộc. Tượng e2 không còn bị ghim trên cột e.',
+      },
+    ],
+  },
+  {
+    id: 'middlegame-pawn-structure',
+    title: 'Cấu trúc Tốt',
+    summary: 'Tốt chồng, tốt cô lập và tốt thông',
+    steps: [
+      {
+        kind: 'info',
+        text: 'Hai Tốt cùng màu đứng trên một cột là **tốt chồng**. Chúng không che chở được cho nhau và khó tiến lên. Ở đây Trắng có tốt chồng ở cột c.',
+        fen: '6k1/pp3ppp/8/8/8/2P5/P1P2PPP/6K1 w - - 0 1',
+        highlights: ['c2', 'c3'],
+      },
+      {
+        kind: 'info',
+        text: 'Tốt không có Tốt cùng phe ở hai cột bên cạnh là **tốt cô lập**. Tốt d4 của Trắng không được Tốt nào bảo vệ, và ô **d5** trước mặt nó là chỗ đứng lý tưởng cho quân Đen.\n\nĐổi lại, tốt cô lập thường cho bên có nó nhiều không gian và quân hoạt động.',
+        fen: 'r1bq1rk1/pp2bppp/2n1pn2/8/3P4/2NB1N2/PP3PPP/R1BQ1RK1 w - - 0 10',
+        highlights: ['d4', 'd5'],
+      },
+      {
+        kind: 'info',
+        text: 'Tốt không bị Tốt đối phương nào cản hay ăn được trên đường tiến là **tốt thông**. Tốt b5 của Trắng là tốt thông: càng ít quân trên bàn cờ, nó càng nguy hiểm.',
+        fen: '6k1/5ppp/8/1P6/8/8/5PPP/6K1 w - - 0 1',
+        highlights: ['b5'],
+        arrows: [['b5', 'b8']],
+      },
+      {
+        kind: 'move',
+        text: 'Trắng đi. Ba Tốt chống ba Tốt, nhưng Vua Đen ở quá xa. Hãy **tạo ra một tốt thông** và phong Hậu.',
+        fen: '8/ppp4k/8/PPP5/8/8/6K1/8 w - - 0 1',
+        solution: ['b5b6', 'a7b6', 'c5c6', 'b6a5', 'c6b7'],
+        success: 'Tuyệt vời! Thí Tốt **b6** rồi **c6** phá vỡ hàng Tốt Đen. Dù Đen ăn thế nào, một Tốt Trắng sẽ thành tốt thông và phong Hậu.',
+      },
+    ],
+  },
+  {
+    id: 'middlegame-bishops',
+    title: 'Tượng tốt và Tượng xấu',
+    summary: 'Tượng bị chính Tốt của mình cản đường',
+    steps: [
+      {
+        kind: 'info',
+        text: 'Đen đặt Tốt ở **d5** và **e6**, đều là ô trắng. Tượng c8 cũng đi ô trắng nên bị chính Tốt của mình chặn đường: đó là **Tượng xấu**.\n\nTương tự, Tốt Trắng ở d4 và e5 (ô đen) làm Tượng c1 của Trắng kém hoạt động hơn Tượng f1.',
+        fen: 'rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3',
+        highlights: ['c8', 'd5', 'e6'],
+        orientation: 'b',
+      },
+      {
+        kind: 'info',
+        text: '**Tượng tốt** là Tượng đi trên các ô khác màu với Tốt của mình. Ở đây Tốt Trắng nằm trên ô đen nên Tượng ô trắng của Trắng tự do quét cả hai đường chéo.\n\nQuy tắc: đặt Tốt trên ô **khác màu** với Tượng còn lại của bạn.',
+        fen: '6k1/pp3p1p/4p1p1/3pP3/3P4/3B4/PP3PPP/6K1 w - - 0 1',
+        arrows: [['d3', 'a6'], ['d3', 'g6']],
+        highlights: ['d4', 'e5'],
+      },
+      {
+        kind: 'move',
+        instructional: true,
+        text: 'Đen đi. Đen đã chuẩn bị ...b6 và ...Hd7. Hãy **đổi Tượng xấu** c8 lấy Tượng tốt của Trắng bằng nước **Tượng a6**.',
+        fen: 'rnb1kbnr/p1pq1ppp/1p2p3/3pP3/3P4/2P2N2/PP3PPP/RNBQKB1R b KQkq - 2 5',
+        solution: ['c8a6'],
+        success: 'Đúng vậy! Sau khi đổi Tượng, Đen bỏ được quân kém nhất của mình và Trắng mất Tượng hoạt động nhất.',
+      },
+    ],
+  },
+  {
+    id: 'middlegame-outpost',
+    title: 'Mã ở tiền đồn',
+    summary: 'Ô mạnh mà Tốt đối phương không đuổi được',
+    steps: [
+      {
+        kind: 'info',
+        text: '**Tiền đồn** là một ô trong phần sân đối phương mà **Tốt đối phương không thể tấn công**. Ở đây Đen không còn Tốt c hay Tốt e nào có thể đuổi quân đứng ở **d5**, và Tốt e4 của Trắng bảo vệ ô này.',
+        fen: 'rn1q1rk1/1p3ppp/p2pbb2/4p3/4P3/1NN5/PPP1BPPP/R2Q1RK1 w - - 0 11',
+        highlights: ['d5'],
+        arrows: [['e4', 'd5']],
+      },
+      {
+        kind: 'move',
+        instructional: true,
+        text: 'Trắng đi. Hãy đặt Mã vào **tiền đồn d5**.',
+        fen: 'rn1q1rk1/1p3ppp/p2pbb2/4p3/4P3/1NN5/PPP1BPPP/R2Q1RK1 w - - 0 11',
+        solution: ['c3d5'],
+        success: 'Rất tốt! Mã d5 không bị Tốt nào đuổi được. Nếu Đen đổi bằng Tượng e6, Trắng ăn lại bằng Tốt và có một Tốt mạnh ở d5.',
+      },
+      {
+        kind: 'info',
+        text: 'Mã ở tiền đồn khống chế nhiều ô quan trọng: **c7, e7, f6, b6**. Mã thích hợp nhất cho tiền đồn vì nó cần chỗ đứng vững chắc gần đối phương.\n\nKhi gặp tiền đồn, hãy tìm đường đưa Mã đến đó.',
+        fen: 'rn1q1rk1/1p3ppp/p2pbb2/3Np3/4P3/1N6/PPP1BPPP/R2Q1RK1 b - - 1 11',
+        highlights: ['d5'],
+        arrows: [['d5', 'c7'], ['d5', 'e7'], ['d5', 'f6'], ['d5', 'b6']],
+      },
+    ],
+  },
+  {
+    id: 'middlegame-open-file',
+    title: 'Xe trên cột mở',
+    summary: 'Đưa Xe vào cột không có Tốt',
+    steps: [
+      {
+        kind: 'info',
+        text: '**Cột mở** là cột không còn Tốt nào. Xe mạnh nhất khi đứng trên cột mở, vì nó có thể tiến sâu vào sân đối phương. Ở đây **cột d** đang mở.',
+        fen: 'r4rk1/pp3ppp/2p1bn2/4p3/4P3/2N1B3/PPP2PPP/R4RK1 w - - 0 14',
+        highlights: ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8'],
+      },
+      {
+        kind: 'move',
+        instructional: true,
+        text: 'Trắng đi. Hãy đưa một Xe vào **cột mở** d trước khi Đen làm điều đó.',
+        fen: 'r4rk1/pp3ppp/2p1bn2/4p3/4P3/2N1B3/PPP2PPP/R4RK1 w - - 0 14',
+        solution: ['a1d1'],
+        accept: ['f1d1'],
+        success: 'Chính xác! Xe chiếm cột d. Nếu Đen muốn tranh cột, Trắng có thể **chồng Xe** bằng Xe còn lại.',
+      },
+      {
+        kind: 'info',
+        text: 'Hai Xe xếp chồng trên cùng một cột mở (**chồng Xe**) mạnh gấp đôi: Xe trước được Xe sau bảo vệ, và đối phương khó tranh cột.',
+        fen: '2r3k1/pp3ppp/2p1bn2/4p3/4P3/2N1B3/PPPR1PPP/3R2K1 w - - 0 16',
+        arrows: [['d1', 'd8']],
+        highlights: ['d1', 'd2'],
+      },
+    ],
+  },
+  {
+    id: 'middlegame-seventh-rank',
+    title: 'Xe ở hàng 7',
+    summary: 'Xe xâm nhập ăn Tốt và nhốt Vua',
+    steps: [
+      {
+        kind: 'info',
+        text: 'Khi Xe đi qua cột mở và đến **hàng 7** (hàng thứ hai của đối phương), nó tấn công các Tốt chưa đi và nhốt Vua đối phương ở hàng cuối.',
+        fen: 'r5k1/1R3ppp/p7/8/8/8/5PPP/6K1 w - - 0 1',
+        arrows: [['b7', 'f7']],
+        highlights: ['b7'],
+      },
+      {
+        kind: 'move',
+        text: 'Trắng đi. Hãy đưa Xe lên **hàng 7**.',
+        fen: 'r5k1/pb3ppp/1p6/8/2B5/8/PP3PPP/3R2K1 w - - 0 1',
+        solution: ['d1d7'],
+        success: 'Tuyệt! Xe d7 tấn công cùng lúc **Tượng b7** và **Tốt f7** (được Tượng c4 hỗ trợ). Đen không thể giữ cả hai, Trắng sẽ ăn được quân.',
+      },
+      {
+        kind: 'info',
+        text: 'Hai Xe cùng ở hàng 7 còn đáng sợ hơn: chúng đe dọa ăn Tốt g7, h7 và thường dẫn tới chiếu hết hoặc chiếu liên tục.',
+        fen: '1r4k1/2RR2pp/8/8/8/8/6PP/6K1 w - - 0 1',
+        arrows: [['d7', 'g7']],
+        highlights: ['c7', 'd7'],
+      },
+    ],
+  },
+  {
+    id: 'middlegame-trades',
+    title: 'Cặp Tượng và đổi quân',
+    summary: 'Khi nào nên đổi quân, khi nào không',
+    steps: [
+      {
+        kind: 'info',
+        text: 'Hai Tượng (**cặp Tượng**) kiểm soát cả ô trắng lẫn ô đen. Trong thế cờ **mở**, ít Tốt cản đường, cặp Tượng thường mạnh hơn Mã và Tượng hoặc hai Mã.',
+        fen: '3r2k1/pp2nppp/2n5/8/8/1B2B3/PP3PPP/3R2K1 w - - 0 1',
+        arrows: [['b3', 'f7'], ['e3', 'a7']],
+      },
+      {
+        kind: 'info',
+        text: 'Quy tắc đổi quân:\n\n**Khi đang hơn quân**, hãy đổi quân (nhất là Hậu): càng ít quân, phần hơn của bạn càng rõ và đối phương càng khó phản công.\n\n**Khi đang kém quân**, hãy tránh đổi và tìm cơ hội tấn công.',
+      },
+      {
+        kind: 'move',
+        instructional: true,
+        text: 'Trắng đi. Trắng hơn một Mã. Hãy **đổi Hậu** để đơn giản hóa thế cờ.',
+        fen: 'r2q2k1/pp3pp1/7p/8/8/2N5/PP3PPP/R2Q2K1 w - - 0 1',
+        solution: ['d1d8'],
+        success: 'Tốt lắm! Sau khi đổi Hậu, Đen hết cơ hội phản công và Trắng dễ dàng thắng với quân Mã hơn.',
+      },
+    ],
+  },
+  {
+    id: 'middlegame-greek-gift',
+    title: 'Tấn công Vua: thí Tượng h7',
+    summary: 'Món quà Hy Lạp: Tượng ăn h7 chiếu',
+    steps: [
+      {
+        kind: 'info',
+        text: 'Thí **Tượng ăn h7** (món quà Hy Lạp) là đòn tấn công Vua kinh điển. Nó thường thành công khi:\n\n**1.** Tượng d3 nhắm vào h7, Mã f3 có thể nhảy vào **g5**, Hậu có thể ra **h5**.\n\n**2.** Đen không có Mã f6 để bảo vệ h7 (Tốt e5 đã đuổi nó đi).',
+        fen: 'rnbq1rk1/p1pnbppp/1p2p3/3pP3/3P3P/2NB1N2/PPP2PP1/R1BQK2R w KQ - 1 8',
+        arrows: [['d3', 'h7'], ['f3', 'g5'], ['d1', 'h5']],
+        highlights: ['h7'],
+      },
+      {
+        kind: 'move',
+        text: 'Trắng đi. Đen vừa nhập thành. Hãy **thí Tượng** để mở đường tấn công Vua Đen.',
+        fen: 'rnbq1rk1/p1pnbppp/1p2p3/3pP3/3P3P/2NB1N2/PPP2PP1/R1BQK2R w KQ - 1 8',
+        solution: ['d3h7'],
+        success: 'Xuất sắc! **Tượng ăn h7 chiếu**. Nếu Đen ăn Tượng, **Mã g5 chiếu** và Vua Đen bị lộ. Nếu Vua lùi về h8, Mã g5 và Hậu h5 cũng tấn công rất mạnh.',
+      },
+      {
+        kind: 'info',
+        text: 'Sau Tượng ăn h7, Vua ăn h7, Mã g5 chiếu, Đen có ba cách đi Vua:\n\n**Vua g8**: Hậu h5 dọa chiếu hết ở h7.\n\n**Vua h6**: Hậu d3 rồi Mã ăn f7 bắt đôi Vua và Hậu.\n\n**Vua g6**: Hậu d3 chiếu, Vua Đen bị kéo ra giữa bàn cờ.\n\nNếu Tượng e7 ăn g5, Tốt h4 ăn lại và **cột h** mở cho Xe h1.',
+        fen: 'rnbq1r2/p1pnbppk/1p2p3/3pP1N1/3P3P/2N5/PPP2PP1/R1BQK2R b KQ - 1 9',
+        arrows: [['g5', 'f7'], ['d1', 'h5']],
+      },
+      {
+        kind: 'puzzles',
+        text: 'Luyện tập tấn công trong trung cuộc.',
+        theme: 'middlegame',
+        count: 5,
+        maxRating: 1300,
+      },
+    ],
+  },
+  {
+    id: 'middlegame-planning',
+    title: 'Lập kế hoạch',
+    summary: 'Tìm điểm yếu và cải thiện quân kém nhất',
+    steps: [
+      {
+        kind: 'info',
+        text: 'Khi không có đòn chiến thuật, hãy tự hỏi:\n\n**1.** Đối phương có **điểm yếu** nào? (Tốt cô lập, ô yếu, Vua thiếu che chắn)\n\n**2.** Quân nào của tôi **kém hoạt động** nhất?\n\n**3.** Quân đó nên đứng ở đâu?',
+      },
+      {
+        kind: 'info',
+        text: 'Ở đây Mã a4 của Trắng đứng ở **rìa bàn cờ** và chỉ kiểm soát ít ô. Đó là quân kém nhất. Ô **c5** là chỗ đứng lý tưởng: từ đó Mã tấn công b7, d7 và e6.',
+        fen: 'r4rk1/pp1b1ppp/4pn2/3p4/N2P4/3BP3/PP3PPP/2R2RK1 w - - 0 15',
+        highlights: ['a4', 'c5'],
+        arrows: [['a4', 'c5']],
+      },
+      {
+        kind: 'move',
+        instructional: true,
+        text: 'Trắng đi. Hãy cải thiện quân kém nhất: đưa Mã vào ô **c5**.',
+        fen: 'r4rk1/pp1b1ppp/4pn2/3p4/N2P4/3BP3/PP3PPP/2R2RK1 w - - 0 15',
+        solution: ['a4c5'],
+        success: 'Đúng rồi! Mã c5 tấn công Tượng d7 và Tốt b7, được Tốt d4 bảo vệ. Một quân kém đã trở thành quân mạnh nhất bàn cờ.',
+      },
+      {
+        kind: 'puzzles',
+        text: 'Luyện tập thêm với các thế cờ trung cuộc.',
+        theme: 'middlegame',
+        count: 5,
+        maxRating: 1300,
+      },
+    ],
+  },
+]

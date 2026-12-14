@@ -6,6 +6,9 @@ export const ROUTES = {
   PUZZLE_STATS: '/puzzles/stats',
   OPENINGS: '/openings',
   LEARN: '/learn',
+  /** Lessons of a course. */
+  LEARN_COURSE: '/learn/:course',
+  LEARN_LESSON: '/learn/:course/:lesson',
   HISTORY: '/history',
   STATISTICS: '/statistics',
   SETTINGS: '/settings',
