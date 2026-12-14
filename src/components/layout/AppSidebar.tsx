@@ -58,7 +58,7 @@ export function AppSidebar() {
       <SidebarHeader className="h-14 justify-center px-5">
         <NavLink to={ROUTES.HOME} className="flex items-center gap-2">
           <img src={logo} alt="" aria-hidden className="size-8" />
-          <span className="text-xl font-bold tracking-tight">Cờ Vui</span>
+          <span className="text-xl font-bold tracking-tight">Cờ Vua</span>
         </NavLink>
       </SidebarHeader>
 
