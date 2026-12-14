@@ -10,7 +10,7 @@ export function MobileTopBar() {
       <SidebarTrigger />
       <NavLink to={ROUTES.HOME} className="flex items-center gap-2">
         <img src={logo} alt="" aria-hidden className="size-7" />
-        <span className="text-lg font-bold">Cờ Vui</span>
+        <span className="text-lg font-bold">Cờ Vua</span>
       </NavLink>
     </header>
   )

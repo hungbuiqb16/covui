@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button'
 import heroBanner from '@/assets/images/hero-banner.webp'
 import { ROUTES } from '@/constants/routes'
 
+/** Android APK in the public "releases" bucket of Supabase Storage; `download` makes it save as a file. */
 const APP_DOWNLOAD_URL =
-  'https://drive.google.com/file/d/1qbMMOHmiFCIXJkSTZXkwnePhwDHZ9_oy/view?usp=sharing'
+  'https://evphidkmqtytfnzpurqy.supabase.co/storage/v1/object/public/releases/app-covua.apk?download=CoVua.apk'
 
 export function HeroBanner() {
   const navigate = useNavigate()
@@ -26,7 +27,7 @@ export function HeroBanner() {
       <div className="relative z-10 max-w-[460px] p-6 sm:p-8">
         <h2 className="text-xl font-bold">Chào mừng đến với</h2>
         <p className="mt-1 bg-gradient-to-b from-[#ffd36b] to-[#d9940f] bg-clip-text text-4xl font-extrabold text-transparent">
-          Cờ Vui
+          Cờ Vua
         </p>
         <p className="mt-3 text-sm leading-relaxed text-gray-300">
           Chơi cờ với AI, luyện tập chiến thuật, học khai cuộc và nâng cao trình độ cờ vua mỗi ngày.
@@ -43,7 +44,7 @@ export function HeroBanner() {
             variant="outline"
             className="h-10 gap-2 rounded-lg border-white/30 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/20 hover:text-white [&_svg]:size-4!"
           >
-            <a href={APP_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer">
+            <a href={APP_DOWNLOAD_URL}>
               <Download strokeWidth={2} /> Tải app
             </a>
           </Button>

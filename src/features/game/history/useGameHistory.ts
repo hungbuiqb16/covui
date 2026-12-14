@@ -61,7 +61,7 @@ export function toGameRecord({ history, playerColor, difficulty, hintsUsed, resu
   const ai = `Stockfish (${DIFFICULTIES[difficulty].label})`
   const pgnGame = new Chess()
   for (const move of history) pgnGame.move(move.san)
-  pgnGame.setHeader('Event', 'Cờ Vui vs Stockfish')
+  pgnGame.setHeader('Event', 'Cờ Vua vs Stockfish')
   pgnGame.setHeader('Date', pgnDate(now))
   pgnGame.setHeader('White', playerColor === 'w' ? 'Bạn' : ai)
   pgnGame.setHeader('Black', playerColor === 'b' ? 'Bạn' : ai)

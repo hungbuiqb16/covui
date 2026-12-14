@@ -5,7 +5,6 @@ import { AppLayout } from '@/layouts/AppLayout'
 const comingSoon = async () => ({ Component: (await import('@/pages/ComingSoonPage')).default })
 
 const PLACEHOLDER_ROUTES: RouteObject[] = [
-  ROUTES.LEARN,
   ROUTES.HISTORY,
   ROUTES.STATISTICS,
   ROUTES.SETTINGS,
@@ -22,6 +21,9 @@ export const router = createBrowserRouter([
       { path: ROUTES.OPENINGS, lazy: async () => ({ Component: (await import('@/pages/OpeningsPage')).default }) },
       { path: ROUTES.PUZZLES, lazy: async () => ({ Component: (await import('@/pages/PuzzlesPage')).default }) },
       { path: ROUTES.PUZZLE_STATS, lazy: async () => ({ Component: (await import('@/pages/PuzzleStatsPage')).default }) },
+      { path: ROUTES.LEARN, lazy: async () => ({ Component: (await import('@/pages/LearnPage')).default }) },
+      { path: ROUTES.LEARN_COURSE, lazy: async () => ({ Component: (await import('@/pages/LearnCoursePage')).default }) },
+      { path: ROUTES.LEARN_LESSON, lazy: async () => ({ Component: (await import('@/pages/LessonPage')).default }) },
       ...PLACEHOLDER_ROUTES,
       { path: '*', lazy: async () => ({ Component: (await import('@/pages/NotFoundPage')).default }) },
     ],
