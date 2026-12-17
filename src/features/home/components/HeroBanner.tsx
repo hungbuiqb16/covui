@@ -4,9 +4,13 @@ import { Button } from '@/components/ui/button'
 import heroBanner from '@/assets/images/hero-banner.webp'
 import { ROUTES } from '@/constants/routes'
 
-/** Android APK in the public "releases" bucket of Supabase Storage; `download` makes it save as a file. */
-const APP_DOWNLOAD_URL =
-  'https://evphidkmqtytfnzpurqy.supabase.co/storage/v1/object/public/releases/app-covua.apk?download=CoVua.apk'
+const RELEASES_URL = 'https://evphidkmqtytfnzpurqy.supabase.co/storage/v1/object/public/releases'
+
+/** Android APKs in the public "releases" bucket of Supabase Storage; `download` makes them save as a file. */
+const APP_DOWNLOADS = [
+  { label: 'Tải app', url: `${RELEASES_URL}/app-covua.apk?download=CoVua.apk` },
+  { label: 'Tải app Biển Đồng', url: `${RELEASES_URL}/biendong.apk?download=BienDong.apk` },
+]
 
 export function HeroBanner() {
   const navigate = useNavigate()
@@ -39,15 +43,18 @@ export function HeroBanner() {
           >
             <Play strokeWidth={2} /> Bắt đầu chơi
           </Button>
-          <Button
-            asChild
-            variant="outline"
-            className="h-10 gap-2 rounded-lg border-white/30 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/20 hover:text-white [&_svg]:size-4!"
-          >
-            <a href={APP_DOWNLOAD_URL}>
-              <Download strokeWidth={2} /> Tải app
-            </a>
-          </Button>
+          {APP_DOWNLOADS.map(({ label, url }) => (
+            <Button
+              key={url}
+              asChild
+              variant="outline"
+              className="h-10 gap-2 rounded-lg border-white/30 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/20 hover:text-white [&_svg]:size-4!"
+            >
+              <a href={url}>
+                <Download strokeWidth={2} /> {label}
+              </a>
+            </Button>
+          ))}
         </div>
       </div>
     </section>
