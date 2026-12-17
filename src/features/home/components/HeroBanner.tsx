@@ -9,7 +9,7 @@ const RELEASES_URL = 'https://evphidkmqtytfnzpurqy.supabase.co/storage/v1/object
 /** Android APKs in the public "releases" bucket of Supabase Storage; `download` makes them save as a file. */
 const APP_DOWNLOADS = [
   { label: 'Tải app', url: `${RELEASES_URL}/app-covua.apk?download=CoVua.apk` },
-  { label: 'Tải app Biển Đồng', url: `${RELEASES_URL}/biendong.apk?download=BienDong.apk` },
+  { label: 'Tải app Biển Đồng', url: `${RELEASES_URL}/biendong.apk` },
 ]
 
 export function HeroBanner() {
